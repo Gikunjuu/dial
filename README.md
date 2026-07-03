@@ -16,6 +16,7 @@ A Bauhaus-inspired analog clock screensaver for macOS, built natively with Core 
 
 <p align="center">
   <img src="screenshots/dial-screensaver-picker.png" width="45%" alt="Dial in macOS System Settings, Screen Saver" />
+  <img src="screenshots/dial-companion-app.png" width="45%" alt="Dial companion settings app" />
 </p>
 
 ---
