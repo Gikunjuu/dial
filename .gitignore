@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vite/
+web/
+.DS_Store
+build/
+BauhausClock.xcodeproj/
