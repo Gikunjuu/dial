@@ -49,6 +49,24 @@ swiftc \
 FILE_TYPE=$(file "$SAVER_PATH/Contents/MacOS/$SAVER_NAME")
 echo "  $FILE_TYPE"
 
+# ── Step 3: Code sign the bundle ──
+# (retried: on iCloud-synced project folders, com.apple.FinderInfo can be
+# re-applied by the File Provider daemon mid-build and trip up codesign)
+echo ""
+echo "→ Step 3: Code signing..."
+for attempt in 1 2 3 4 5; do
+  xattr -cr "$SAVER_PATH"
+  if codesign --force --deep --sign - "$SAVER_PATH" 2>/tmp/dial-codesign-err.txt; then
+    break
+  fi
+  if [ "$attempt" -eq 5 ]; then
+    cat /tmp/dial-codesign-err.txt >&2
+    echo "  ✗ Code signing failed after 5 attempts." >&2
+    exit 1
+  fi
+  sleep 1
+done
+
 echo ""
 echo "═══════════════════════════════════════════════"
 echo "  ✓ Build successful!"
