@@ -20,6 +20,7 @@ mkdir -p "$SAVER_PATH/Contents/Resources"
 
 # Copy Info.plist
 cp "$PROJECT_DIR/BauhausClock/Info.plist" "$SAVER_PATH/Contents/Info.plist"
+cp "$PROJECT_DIR/icon/AppIcon.icns" "$SAVER_PATH/Contents/Resources/AppIcon.icns"
 
 # ── Step 2: Compile Swift → bundle binary ──
 echo ""

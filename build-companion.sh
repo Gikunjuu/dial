@@ -19,6 +19,7 @@ mkdir -p "$APP_PATH/Contents/MacOS"
 mkdir -p "$APP_PATH/Contents/Resources"
 
 cp "$PROJECT_DIR/CompanionApp/Info.plist" "$APP_PATH/Contents/Info.plist"
+cp "$PROJECT_DIR/icon/AppIcon.icns" "$APP_PATH/Contents/Resources/AppIcon.icns"
 
 # ── Step 2: Compile Swift → app binary ──
 echo ""
