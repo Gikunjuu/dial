@@ -55,8 +55,25 @@ class ClockScreenSaverView: ScreenSaverView {
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
-        // Use a fast timer for smooth animation (target ~60fps)
-        animationTimeInterval = 1.0 / 60.0
+        updateAnimationInterval()
+    }
+
+    // Redraw only as often as the face can actually change. Quartz ticks
+    // once/sec and Mechanical steps 8x/sec — repainting at 60fps between
+    // those ticks was pure wasted CPU on visually-identical frames.
+    private func updateAnimationInterval() {
+        guard showSeconds else {
+            animationTimeInterval = 1.0
+            return
+        }
+        switch movementType {
+        case "Quartz":
+            animationTimeInterval = 1.0
+        case "Mechanical":
+            animationTimeInterval = 1.0 / 8.0
+        default: // Digital — smooth continuous motion
+            animationTimeInterval = 1.0 / 60.0
+        }
     }
 
     @available(*, unavailable)
@@ -84,6 +101,7 @@ class ClockScreenSaverView: ScreenSaverView {
         if now.timeIntervalSince(lastSyncTime) > 1.0 {
             defaults?.synchronize()
             lastSyncTime = now
+            updateAnimationInterval()
         }
 
         // Update burn-in drift every 45 seconds

@@ -370,12 +370,35 @@ final class ClockRenderer {
 
     // MARK: - Grain Texture
 
+    // The noise pattern is a fixed seed (deterministic — same output every
+    // call for a given size), so it's rendered once per size and reused.
+    // Previously this re-ran ~165k individual rect fills on every single
+    // frame at 60fps, which was pegging a CPU core for no visual benefit.
+    private static var grainCache: (size: CGSize, image: CGImage)?
+
     static func drawGrain(_ ctx: CGContext, size: CGSize, pal: ClockPalette) {
-        // Lightweight noise approximation using CIFilter would be heavy;
-        // use a pre-seeded random dot pattern for subtle grain
+        guard let image = cachedGrainImage(for: size) else { return }
         ctx.saveGState()
         ctx.setBlendMode(.softLight)
         ctx.setAlpha(0.08)
+        ctx.draw(image, in: CGRect(origin: .zero, size: size))
+        ctx.restoreGState()
+    }
+
+    private static func cachedGrainImage(for size: CGSize) -> CGImage? {
+        if let cached = grainCache, cached.size == size {
+            return cached.image
+        }
+        guard size.width > 0, size.height > 0,
+              let ctx = CGContext(
+                data: nil,
+                width: Int(size.width.rounded(.up)),
+                height: Int(size.height.rounded(.up)),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+              ) else { return nil }
 
         let step: CGFloat = 3
         var x: CGFloat = 0
@@ -392,6 +415,9 @@ final class ClockRenderer {
             }
             x += step
         }
-        ctx.restoreGState()
+
+        guard let image = ctx.makeImage() else { return nil }
+        grainCache = (size, image)
+        return image
     }
 }
