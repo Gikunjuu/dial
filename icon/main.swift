@@ -1,16 +1,29 @@
 import AppKit
-import CoreGraphics
 
-// Standalone icon generator — reuses the same ClockRenderer/Palettes used by
-// the screensaver and companion app, so the icon always matches the real
-// rendering. Run via build-icon.sh; not part of the shipped app/screensaver.
+// Rasterizes an SVG at a given pixel size, straight from the vector, so
+// every icon size stays crisp instead of being downsampled from one master.
+// AppKit has loaded SVGs natively into NSImage since Catalina — no
+// third-party dependency needed.
+//
+// Usage: generate-icon <input.svg> <size> <output.png>
 
-let size = 1024
-let outputPath = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon_1024.png"
+let args = CommandLine.arguments
+guard args.count == 4, let size = Double(args[2]) else {
+    FileHandle.standardError.write("Usage: generate-icon <input.svg> <size> <output.png>\n".data(using: .utf8)!)
+    exit(1)
+}
+
+let svgPath = args[1]
+let outputPath = args[3]
+let pixelSize = CGFloat(size)
+
+guard let svgImage = NSImage(contentsOfFile: svgPath) else {
+    fatalError("Could not load SVG at \(svgPath)")
+}
 
 guard let ctx = CGContext(
     data: nil,
-    width: size, height: size,
+    width: Int(pixelSize), height: Int(pixelSize),
     bitsPerComponent: 8,
     bytesPerRow: 0,
     space: CGColorSpaceCreateDeviceRGB(),
@@ -19,30 +32,15 @@ guard let ctx = CGContext(
     fatalError("Could not create bitmap context")
 }
 
-// 10:10:30 — the classic watch marketing position
-var comps = DateComponents()
-comps.year = 2026; comps.month = 1; comps.day = 1
-comps.hour = 10; comps.minute = 10; comps.second = 30
-let now = Calendar.current.date(from: comps)!
+// A raw CGBitmapContext is Y-up (unflipped) by default — tell AppKit that
+// so NSImage draws right-side up instead of upside-down.
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
 
-let pal = Palettes.dials["Sky Blue"]!
+svgImage.draw(in: CGRect(x: 0, y: 0, width: pixelSize, height: pixelSize),
+              from: .zero, operation: .sourceOver, fraction: 1.0)
 
-// ClockRenderer's polar() math assumes a flipped (Y-down) coordinate space,
-// matching ClockScreenSaverView's `isFlipped = true`. A raw CGBitmapContext
-// defaults to Y-up, so flip it the same way or the face renders upside-down.
-ctx.translateBy(x: 0, y: CGFloat(size))
-ctx.scaleBy(x: 1, y: -1)
-
-ClockRenderer.draw(
-    in: ctx,
-    size: CGSize(width: size, height: size),
-    pal: pal,
-    now: now,
-    clockSize: "Classic",
-    showSeconds: true,
-    night: false,
-    movement: "Mechanical"
-)
+NSGraphicsContext.restoreGraphicsState()
 
 guard let cgImage = ctx.makeImage() else {
     fatalError("Could not create image from context")
@@ -54,4 +52,4 @@ guard let pngData = rep.representation(using: .png, properties: [:]) else {
 }
 
 try! pngData.write(to: URL(fileURLWithPath: outputPath))
-print("Wrote \(outputPath)")
+print("Wrote \(outputPath) at \(Int(pixelSize))x\(Int(pixelSize))")
