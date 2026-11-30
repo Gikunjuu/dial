@@ -2,6 +2,8 @@
 
 A Bauhaus-inspired analog clock screensaver for macOS, built natively with Core Graphics. Originally inspired by [bauhausclock.com](https://bauhausclock.com/) by [@_atilla1](https://x.com/_atilla1), built from scratch as a personal challenge and a way to learn Swift.
 
+**[Download Dial.dmg](https://github.com/Gikunjuu/dial/releases/latest/download/Dial.dmg)** · Write-up at **[gikunju.design/dial](https://gikunju.design/dial)**
+
 ---
 
 <p align="center">
@@ -129,3 +131,5 @@ open Dial.xcodeproj
 
 Original design by [@_atilla1](https://x.com/_atilla1), inspired by the Junghans Max Bill watch dial.
 This is an independent open-source reimplementation for personal/educational use.
+
+Made by [Collins Gikunju](https://gikunju.design), a product designer and design engineer.
